@@ -1,0 +1,56 @@
+{
+  "name": "agrinova",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Explainable crop advisory for Indian farms — ranked recommendations, stage-wise irrigation, nutrition, protection and profit planning.",
+  "author": "Saurabh Singh <singhsaurabh813045@gmail.com> (https://github.com/singhsaurabh813045)",
+  "license": "MIT",
+  "homepage": "https://github.com/singhsaurabh813045/agrinova#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/singhsaurabh813045/agrinova.git"
+  },
+  "bugs": {
+    "url": "https://github.com/singhsaurabh813045/agrinova/issues"
+  },
+  "keywords": [
+    "crop-advisory",
+    "agriculture",
+    "india",
+    "react",
+    "express",
+    "explainable"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "server": "node server/index.js",
+    "start": "concurrently -k -n api,web -c green,cyan \"npm:server\" \"npm:dev\"",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.1",
+    "@fontsource-variable/manrope": "^5.1.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^2.15.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.1.0",
+    "vitest": "^5.1.2"
+  }
+}
