@@ -1,0 +1,261 @@
+{
+  "model_key": "irrigation",
+  "algorithm": "random_forest",
+  "version": "irrigation-random-forest-20261207",
+  "candidate_validation": [
+    {
+      "name": "logistic_regression",
+      "cv_macro_f1": 0.6811883833573812,
+      "validation_macro_f1": 0.6985990706395563,
+      "validation_accuracy": 0.804,
+      "high_class_recall": 0.9,
+      "best_params": {
+        "model__C": 1.0
+      }
+    },
+    {
+      "name": "random_forest",
+      "cv_macro_f1": 0.9770876550601816,
+      "validation_macro_f1": 0.9815515942003867,
+      "validation_accuracy": 0.996,
+      "high_class_recall": 0.96,
+      "best_params": {
+        "model__max_depth": null,
+        "model__max_features": null,
+        "model__min_samples_leaf": 2
+      }
+    },
+    {
+      "name": "xgboost",
+      "cv_macro_f1": 0.9869263209602055,
+      "validation_macro_f1": 0.9764962721590426,
+      "validation_accuracy": 0.9953333333333333,
+      "high_class_recall": 0.88,
+      "best_params": {
+        "model__learning_rate": 0.1,
+        "model__max_depth": 4,
+        "model__n_estimators": 450,
+        "model__subsample": 1.0
+      }
+    }
+  ],
+  "selected": {
+    "name": "random_forest",
+    "cv_macro_f1": 0.9770876550601816,
+    "validation_macro_f1": 0.9815515942003867,
+    "validation_accuracy": 0.996,
+    "high_class_recall": 0.96,
+    "best_params": {
+      "model__max_depth": null,
+      "model__max_features": null,
+      "model__min_samples_leaf": 2
+    }
+  },
+  "validation": {
+    "accuracy": 0.996,
+    "macro_f1": 0.9815515942003867,
+    "weighted_f1": 0.9960131759980668,
+    "classification_report": {
+      "High": {
+        "precision": 0.9411764705882353,
+        "recall": 0.96,
+        "f1-score": 0.9504950495049505,
+        "support": 50.0
+      },
+      "Low": {
+        "precision": 0.9988649262202043,
+        "recall": 1.0,
+        "f1-score": 0.9994321408290744,
+        "support": 880.0
+      },
+      "Medium": {
+        "precision": 0.9964788732394366,
+        "recall": 0.9929824561403509,
+        "f1-score": 0.9947275922671354,
+        "support": 570.0
+      },
+      "accuracy": 0.996,
+      "macro avg": {
+        "precision": 0.9788400900159587,
+        "recall": 0.9843274853801169,
+        "f1-score": 0.9815515942003867,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9960352775664469,
+        "recall": 0.996,
+        "f1-score": 0.9960131759980668,
+        "support": 1500.0
+      }
+    },
+    "n": 1500
+  },
+  "test": {
+    "accuracy": 0.996,
+    "macro_f1": 0.9847918474520873,
+    "weighted_f1": 0.9960226288523611,
+    "classification_report": {
+      "High": {
+        "precision": 0.9423076923076923,
+        "recall": 0.98,
+        "f1-score": 0.9607843137254902,
+        "support": 50.0
+      },
+      "Low": {
+        "precision": 0.9988636363636364,
+        "recall": 0.9988636363636364,
+        "f1-score": 0.9988636363636364,
+        "support": 880.0
+      },
+      "Medium": {
+        "precision": 0.9964788732394366,
+        "recall": 0.9929824561403509,
+        "f1-score": 0.9947275922671354,
+        "support": 570.0
+      },
+      "accuracy": 0.996,
+      "macro avg": {
+        "precision": 0.979216733970255,
+        "recall": 0.9906153641679958,
+        "f1-score": 0.9847918474520873,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9960722282412423,
+        "recall": 0.996,
+        "f1-score": 0.9960226288523611,
+        "support": 1500.0
+      }
+    },
+    "n": 1500
+  },
+  "test_confusion_matrix": [
+    [
+      49,
+      0,
+      1
+    ],
+    [
+      0,
+      879,
+      1
+    ],
+    [
+      3,
+      1,
+      566
+    ]
+  ],
+  "classes": [
+    "High",
+    "Low",
+    "Medium"
+  ],
+  "feature_importance": [
+    {
+      "feature": "Soil_Moisture",
+      "display_name": "Soil moisture",
+      "importance": 0.20004125697758132
+    },
+    {
+      "feature": "Temperature_C",
+      "display_name": "Temperature",
+      "importance": 0.17127445919726517
+    },
+    {
+      "feature": "Wind_Speed_kmh",
+      "display_name": "Wind speed",
+      "importance": 0.15104879336434188
+    },
+    {
+      "feature": "Rainfall_mm",
+      "display_name": "Rainfall",
+      "importance": 0.12130816469817719
+    },
+    {
+      "feature": "Crop_Growth_Stage_Sowing",
+      "display_name": "Stage = Sowing",
+      "importance": 0.08535802430888821
+    },
+    {
+      "feature": "Crop_Growth_Stage_Harvest",
+      "display_name": "Stage = Harvest",
+      "importance": 0.08286481854188853
+    },
+    {
+      "feature": "Mulching_Used_No",
+      "display_name": "Mulching = No",
+      "importance": 0.0725234584600643
+    },
+    {
+      "feature": "Mulching_Used_Yes",
+      "display_name": "Mulching = Yes",
+      "importance": 0.07191752949372904
+    },
+    {
+      "feature": "Crop_Growth_Stage_Vegetative",
+      "display_name": "Stage = Vegetative",
+      "importance": 0.024595631621842067
+    },
+    {
+      "feature": "Crop_Growth_Stage_Flowering",
+      "display_name": "Stage = Flowering",
+      "importance": 0.017210312405885653
+    },
+    {
+      "feature": "Humidity",
+      "display_name": "Humidity",
+      "importance": 0.0003210270161700461
+    },
+    {
+      "feature": "Electrical_Conductivity",
+      "display_name": "Electrical conductivity",
+      "importance": 0.0003060825355194369
+    },
+    {
+      "feature": "Field_Area_hectare",
+      "display_name": "Field area",
+      "importance": 0.00023309017276811555
+    },
+    {
+      "feature": "Previous_Irrigation_mm",
+      "display_name": "Previous irrigation",
+      "importance": 0.0001859984752311792
+    },
+    {
+      "feature": "Organic_Carbon",
+      "display_name": "Organic carbon",
+      "importance": 0.00017629578686741658
+    },
+    {
+      "feature": "Sunlight_Hours",
+      "display_name": "Sunlight hours",
+      "importance": 0.00016753073709812246
+    },
+    {
+      "feature": "Region_North",
+      "display_name": "Region = North",
+      "importance": 6.832886378322602e-05
+    },
+    {
+      "feature": "Soil_pH",
+      "display_name": "Soil pH",
+      "importance": 5.9231534913759326e-05
+    },
+    {
+      "feature": "Season_Zaid",
+      "display_name": "Season = Zaid",
+      "importance": 4.85738001125042e-05
+    },
+    {
+      "feature": "Crop_Type_Cotton",
+      "display_name": "Crop = Cotton",
+      "importance": 4.595664464153801e-05
+    }
+  ],
+  "class_distribution": {
+    "Low": 5864,
+    "Medium": 3800,
+    "High": 336
+  }
+}

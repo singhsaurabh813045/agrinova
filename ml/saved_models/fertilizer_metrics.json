@@ -1,0 +1,352 @@
+{
+  "model_key": "fertilizer",
+  "algorithm": "random_forest",
+  "version": "fertilizer-random-forest-20261207",
+  "candidate_validation": [
+    {
+      "name": "logistic_regression",
+      "cv_macro_f1": 0.6842742142114878,
+      "validation_macro_f1": 0.6876180851687851,
+      "validation_accuracy": 0.79,
+      "best_params": {
+        "model__C": 10.0
+      }
+    },
+    {
+      "name": "random_forest",
+      "cv_macro_f1": 0.7799604004004387,
+      "validation_macro_f1": 0.7893597902594408,
+      "validation_accuracy": 0.8906666666666667,
+      "best_params": {
+        "model__max_depth": 16,
+        "model__max_features": null,
+        "model__min_samples_leaf": 3
+      }
+    },
+    {
+      "name": "xgboost",
+      "cv_macro_f1": 0.7552721238905985,
+      "validation_macro_f1": 0.7577656607691454,
+      "validation_accuracy": 0.89,
+      "best_params": {
+        "model__learning_rate": 0.05,
+        "model__max_depth": 8,
+        "model__n_estimators": 450,
+        "model__subsample": 1.0
+      }
+    }
+  ],
+  "selected": {
+    "name": "random_forest",
+    "cv_macro_f1": 0.7799604004004387,
+    "validation_macro_f1": 0.7893597902594408,
+    "validation_accuracy": 0.8906666666666667,
+    "best_params": {
+      "model__max_depth": 16,
+      "model__max_features": null,
+      "model__min_samples_leaf": 3
+    }
+  },
+  "validation": {
+    "accuracy": 0.8906666666666667,
+    "macro_f1": 0.7893597902594408,
+    "weighted_f1": 0.9132777224273156,
+    "classification_report": {
+      "Compost": {
+        "precision": 0.9465648854961832,
+        "recall": 0.8322147651006712,
+        "f1-score": 0.8857142857142857,
+        "support": 149.0
+      },
+      "DAP": {
+        "precision": 1.0,
+        "recall": 0.9406392694063926,
+        "f1-score": 0.9694117647058823,
+        "support": 438.0
+      },
+      "MOP": {
+        "precision": 1.0,
+        "recall": 0.8436018957345972,
+        "f1-score": 0.9151670951156813,
+        "support": 211.0
+      },
+      "NPK": {
+        "precision": 0.7168141592920354,
+        "recall": 0.84375,
+        "f1-score": 0.7751196172248804,
+        "support": 96.0
+      },
+      "SSP": {
+        "precision": 0.14049586776859505,
+        "recall": 0.6071428571428571,
+        "f1-score": 0.22818791946308725,
+        "support": 28.0
+      },
+      "Urea": {
+        "precision": 1.0,
+        "recall": 0.9419354838709677,
+        "f1-score": 0.9700996677740864,
+        "support": 465.0
+      },
+      "Zinc Sulphate": {
+        "precision": 0.8037383177570093,
+        "recall": 0.7610619469026548,
+        "f1-score": 0.7818181818181819,
+        "support": 113.0
+      },
+      "accuracy": 0.8906666666666667,
+      "macro avg": {
+        "precision": 0.8010876043305463,
+        "recall": 0.8243351740225914,
+        "f1-score": 0.7893597902594408,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9457390942900197,
+        "recall": 0.8906666666666667,
+        "f1-score": 0.9132777224273156,
+        "support": 1500.0
+      }
+    },
+    "n": 1500
+  },
+  "test": {
+    "accuracy": 0.8726666666666667,
+    "macro_f1": 0.7658549848299898,
+    "weighted_f1": 0.8978291461902235,
+    "classification_report": {
+      "Compost": {
+        "precision": 0.9426229508196722,
+        "recall": 0.7666666666666667,
+        "f1-score": 0.8455882352941176,
+        "support": 150.0
+      },
+      "DAP": {
+        "precision": 1.0,
+        "recall": 0.9315068493150684,
+        "f1-score": 0.9645390070921985,
+        "support": 438.0
+      },
+      "MOP": {
+        "precision": 0.9888268156424581,
+        "recall": 0.8388625592417062,
+        "f1-score": 0.9076923076923077,
+        "support": 211.0
+      },
+      "NPK": {
+        "precision": 0.6534653465346535,
+        "recall": 0.6875,
+        "f1-score": 0.6700507614213198,
+        "support": 96.0
+      },
+      "SSP": {
+        "precision": 0.14814814814814814,
+        "recall": 0.7407407407407407,
+        "f1-score": 0.24691358024691357,
+        "support": 27.0
+      },
+      "Urea": {
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "f1-score": 0.9655172413793104,
+        "support": 465.0
+      },
+      "Zinc Sulphate": {
+        "precision": 0.7355371900826446,
+        "recall": 0.7876106194690266,
+        "f1-score": 0.7606837606837606,
+        "support": 113.0
+      },
+      "accuracy": 0.8726666666666667,
+      "macro avg": {
+        "precision": 0.7812286358896537,
+        "recall": 0.8123172526809345,
+        "f1-score": 0.7658549848299898,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9352561843134499,
+        "recall": 0.8726666666666667,
+        "f1-score": 0.8978291461902235,
+        "support": 1500.0
+      }
+    },
+    "n": 1500
+  },
+  "test_confusion_matrix": [
+    [
+      115,
+      0,
+      0,
+      6,
+      23,
+      0,
+      6
+    ],
+    [
+      2,
+      408,
+      2,
+      9,
+      10,
+      0,
+      7
+    ],
+    [
+      1,
+      0,
+      177,
+      6,
+      18,
+      0,
+      9
+    ],
+    [
+      2,
+      0,
+      0,
+      66,
+      23,
+      0,
+      5
+    ],
+    [
+      0,
+      0,
+      0,
+      6,
+      20,
+      0,
+      1
+    ],
+    [
+      2,
+      0,
+      0,
+      4,
+      21,
+      434,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      20,
+      0,
+      89
+    ]
+  ],
+  "classes": [
+    "Compost",
+    "DAP",
+    "MOP",
+    "NPK",
+    "SSP",
+    "Urea",
+    "Zinc Sulphate"
+  ],
+  "feature_importance": [
+    {
+      "feature": "Soil_pH",
+      "display_name": "Soil pH",
+      "importance": 0.2674324421102283
+    },
+    {
+      "feature": "Phosphorus_Level",
+      "display_name": "Phosphorus level",
+      "importance": 0.182262433518508
+    },
+    {
+      "feature": "Nitrogen_Level",
+      "display_name": "Nitrogen level",
+      "importance": 0.181008389131392
+    },
+    {
+      "feature": "Potassium_Level",
+      "display_name": "Potassium level",
+      "importance": 0.16219587997344523
+    },
+    {
+      "feature": "Crop_Growth_Stage_Vegetative",
+      "display_name": "Stage = Vegetative",
+      "importance": 0.10095281366116123
+    },
+    {
+      "feature": "Organic_Carbon",
+      "display_name": "Organic carbon",
+      "importance": 0.010963014064378648
+    },
+    {
+      "feature": "Yield_Last_Season",
+      "display_name": "Yield last season",
+      "importance": 0.010607668192816055
+    },
+    {
+      "feature": "Fertilizer_Used_Last_Season",
+      "display_name": "Fertilizer used last season",
+      "importance": 0.010299762602047877
+    },
+    {
+      "feature": "Soil_Moisture",
+      "display_name": "Soil moisture",
+      "importance": 0.010040382487889712
+    },
+    {
+      "feature": "Electrical_Conductivity",
+      "display_name": "Electrical conductivity",
+      "importance": 0.0099410677920202
+    },
+    {
+      "feature": "Temperature",
+      "display_name": "Temperature",
+      "importance": 0.00924479703500608
+    },
+    {
+      "feature": "Rainfall",
+      "display_name": "Rainfall",
+      "importance": 0.008508292871332626
+    },
+    {
+      "feature": "Humidity",
+      "display_name": "Humidity",
+      "importance": 0.007054263702173448
+    },
+    {
+      "feature": "Crop_Growth_Stage_Sowing",
+      "display_name": "Stage = Sowing",
+      "importance": 0.0034605912067205494
+    },
+    {
+      "feature": "Previous_Crop_Sugarcane",
+      "display_name": "Previous crop = Sugarcane",
+      "importance": 0.002230939359640879
+    },
+    {
+      "feature": "Region_South",
+      "display_name": "Region = South",
+      "importance": 0.002163866345880028
+    },
+    {
+      "feature": "Crop_Type_Rice",
+      "display_name": "Crop = Rice",
+      "importance": 0.0019550754915659144
+    },
+    {
+      "feature": "Previous_Crop_Rice",
+      "display_name": "Previous crop = Rice",
+      "importance": 0.0014012779029143137
+    },
+    {
+      "feature": "Season_Zaid",
+      "display_name": "Season = Zaid",
+      "importance": 0.0012526642655144818
+    },
+    {
+      "feature": "Soil_Type_Clay",
+      "display_name": "Soil type = Clay",
+      "importance": 0.0009897018773648734
+    }
+  ]
+}

@@ -7,8 +7,10 @@ import { Button } from './UI'
 const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/recommend', label: 'Recommend' },
-  { to: '/crops', label: 'Crop library' },
-  { to: '/#methodology', label: 'Methodology' },
+  { to: '/yield', label: 'Yield' },
+  { to: '/fertilizer', label: 'Fertilizer' },
+  { to: '/irrigation', label: 'Irrigation' },
+  { to: '/models', label: 'Models' },
 ]
 
 function navClass(isActive) {
@@ -91,7 +93,7 @@ export default function Layout() {
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
             {NAV.map((item) => (
               <NavItem key={item.to} item={item} />
             ))}
@@ -107,7 +109,7 @@ export default function Layout() {
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-pine-900/10 bg-white text-pine-900 lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-pine-900/10 bg-white text-pine-900 xl:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
           >
@@ -116,7 +118,7 @@ export default function Layout() {
         </div>
 
         {open && (
-          <div className="border-t border-pine-900/10 bg-canvas px-5 py-4 lg:hidden">
+          <div className="border-t border-pine-900/10 bg-canvas px-5 py-4 xl:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile">
               {NAV.map((item) => (
                 <NavItem key={item.to} item={item} mobile />
@@ -140,24 +142,26 @@ export default function Layout() {
             <div>
               <Logo light />
               <p className="mt-5 max-w-sm text-sm leading-relaxed text-pine-100/60">
-                Clear, explainable crop decisions for Indian farms — from soil and season to
-                irrigation, nutrition, and profit.
+                Four trained models, one field workflow — crop ranking, yield scenarios, fertilizer
+                classes and irrigation need, with the metrics and limitations shown alongside.
               </p>
               <div className="mt-5 flex items-center gap-2 text-xs text-pine-200/60">
                 <Sprout className="h-4 w-4 text-lime-300" />
-                Built for real fields, not just dashboards.
+                Python-first ML · React frontend · CPU-only
               </div>
             </div>
 
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-pine-300/70">
-                Product
+                Models
               </p>
               <ul className="mt-4 space-y-2.5 text-sm">
                 <li><Link className="text-pine-100/70 transition hover:text-white" to="/recommend">Crop recommendation</Link></li>
+                <li><Link className="text-pine-100/70 transition hover:text-white" to="/yield">Yield prediction</Link></li>
+                <li><Link className="text-pine-100/70 transition hover:text-white" to="/fertilizer">Fertilizer recommendation</Link></li>
+                <li><Link className="text-pine-100/70 transition hover:text-white" to="/irrigation">Irrigation prediction</Link></li>
+                <li><Link className="text-pine-100/70 transition hover:text-white" to="/models">Model performance</Link></li>
                 <li><Link className="text-pine-100/70 transition hover:text-white" to="/crops">Crop library</Link></li>
-                <li><Link className="text-pine-100/70 transition hover:text-white" to="/#methodology">Scoring methodology</Link></li>
-                <li><Link className="text-pine-100/70 transition hover:text-white" to="/#how-it-works">How it works</Link></li>
               </ul>
             </div>
 
@@ -177,7 +181,8 @@ export default function Layout() {
                   </a>
                 </li>
                 <li><Link className="text-pine-100/70 transition hover:text-white" to="/#disclaimer">Responsible use</Link></li>
-                <li><span className="text-pine-100/40">React · Vite · Tailwind · Node</span></li>
+                <li><span className="text-pine-100/40">React · Vite · Tailwind · FastAPI</span></li>
+                <li><span className="text-pine-100/40">scikit-learn · XGBoost · SHAP</span></li>
               </ul>
             </div>
           </div>
@@ -186,7 +191,7 @@ export default function Layout() {
             <p>© {new Date().getFullYear()} AgriNova · Designed and built by Saurabh Singh.</p>
             <p className="inline-flex items-center gap-1.5">
               <Leaf className="h-3.5 w-3.5 text-lime-300" />
-              Advisory estimates — confirm with your local KVK or agriculture officer.
+              Model estimates and field guides — confirm with your local KVK or agriculture officer.
             </p>
           </div>
         </div>

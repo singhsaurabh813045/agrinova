@@ -1,9 +1,9 @@
 {
   "name": "agrinova",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Explainable crop advisory for Indian farms — ranked recommendations, stage-wise irrigation, nutrition, protection and profit planning.",
+  "description": "Python-first ML agriculture platform — four trained models for crop recommendation, yield, fertilizer and irrigation, served with FastAPI and explained in React.",
   "author": "Saurabh Singh <singhsaurabh813045@gmail.com> (https://github.com/singhsaurabh813045)",
   "license": "MIT",
   "homepage": "https://github.com/singhsaurabh813045/agrinova#readme",
@@ -15,29 +15,35 @@
     "url": "https://github.com/singhsaurabh813045/agrinova/issues"
   },
   "keywords": [
-    "crop-advisory",
     "agriculture",
-    "india",
+    "machine-learning",
+    "scikit-learn",
+    "xgboost",
+    "shap",
+    "fastapi",
     "react",
-    "express",
-    "explainable"
+    "india",
+    "explainable-ai"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "python": ">=3.11"
   },
   "scripts": {
     "dev": "vite",
-    "server": "node server/index.js",
-    "start": "concurrently -k -n api,web -c green,cyan \"npm:server\" \"npm:dev\"",
+    "api": ".venv/bin/python -m uvicorn backend.app.main:app --reload --port 8787",
+    "api:prod": ".venv/bin/python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8787",
+    "start": "concurrently -k -n api,web -c green,cyan \"npm:api\" \"npm:dev\"",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "train": ".venv/bin/python -m ml.training.train_all",
+    "test:web": "vitest run",
+    "test:api": ".venv/bin/python -m pytest -q",
+    "test": "npm run test:web && npm run test:api"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.1.1",
     "@fontsource-variable/manrope": "^5.1.1",
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

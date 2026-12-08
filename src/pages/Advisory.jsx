@@ -33,8 +33,8 @@ import {
 } from 'recharts'
 import { Badge, Button, CropIcon, FactorBar, ScoreRing } from '../components/UI'
 import { CROP_MAP, WATER_PROFILES, irrigationMethod, seasonMeta } from '../data/crops'
-import { evaluateCrop, rangeScore } from '../lib/engine'
 import { computeProfit, formatINR, formatNumber } from '../lib/profit'
+import { rangeScore } from '../lib/ranges'
 import { loadAnalysis } from '../lib/session'
 
 const TABS = [
@@ -744,8 +744,10 @@ export default function Advisory() {
   if (!crop) return <Navigate to="/crops" replace />
 
   const inputs = analysis?.inputs || null
-  const stored = analysis?.recommendations?.find((item) => item.id === crop.id)
-  const recommendation = stored || (inputs ? evaluateCrop(crop, inputs) : null)
+  const stored = analysis?.recommendations?.find(
+    (item) => (item.profileId || item.id) === crop.id,
+  )
+  const recommendation = stored || null
   const activeTab = TABS.some((tab) => tab.id === searchParams.get('tab'))
     ? searchParams.get('tab')
     : 'overview'
@@ -792,14 +794,17 @@ export default function Advisory() {
 
             {recommendation ? (
               <div className="flex shrink-0 items-center gap-4 rounded-2xl border border-pine-900/10 bg-canvas/70 p-4">
-                <ScoreRing score={recommendation.score} size={96} />
+                <ScoreRing score={Math.round((recommendation.probability || 0) * 100)} size={96} label="prob." />
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-pine-600">
-                    Your suitability
+                    Model probability
                   </p>
-                  <p className="mt-1 text-sm font-bold text-ink">{recommendation.band.label}</p>
+                  <p className="mt-1 text-sm font-bold text-ink">
+                    Rank #{recommendation.rank} of 22 classes
+                  </p>
                   <p className="mt-1 max-w-[150px] text-[11px] leading-relaxed text-pine-900/40">
-                    Based on {inputs.state}, {season.name.toLowerCase()} and {farmSize} acres.
+                    Output for your soil and climate inputs. The {farmSize}-acre field plan uses
+                    {' '}{inputs.state} and {season.name.toLowerCase()}.
                   </p>
                   <Link
                     to="/results"
@@ -813,13 +818,13 @@ export default function Advisory() {
               <div className="max-w-xs rounded-2xl border border-pine-900/10 bg-canvas/70 p-4">
                 <p className="flex items-center gap-2 text-xs font-bold text-pine-800">
                   <Gauge className="h-4 w-4 text-pine-600" />
-                  Not scored for your farm yet
+                  No model call for this crop yet
                 </p>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-pine-900/50">
-                  Add your soil and climate to see how this crop compares with the season’s alternatives.
+                  Add your soil and climate, then run the crop model to see this crop’s class probability alongside the alternatives.
                 </p>
                 <Button to="/recommend" size="sm" className="mt-3">
-                  Score my farm <ArrowRight className="h-3.5 w-3.5" />
+                  Run the model <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
             )}

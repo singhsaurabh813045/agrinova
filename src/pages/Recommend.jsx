@@ -26,7 +26,8 @@ import {
   irrigationMethod,
   seasonMeta,
 } from '../data/crops'
-import { recommendCrops } from '../lib/engine'
+import { buildRecommendationView } from '../data/mlCrops'
+import { ApiError, api } from '../lib/api'
 import { saveAnalysis } from '../lib/session'
 
 function RangeField({ label, hint, value, min, max, step = 1, unit = '', onChange }) {
@@ -121,7 +122,7 @@ export default function Recommend() {
     }))
   }
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
     if (!Number.isFinite(Number(inputs.farmSize)) || Number(inputs.farmSize) <= 0) {
       setError('Enter a farm size greater than zero.')
@@ -130,16 +131,37 @@ export default function Recommend() {
     setError('')
     setAnalyzing(true)
 
-    window.setTimeout(() => {
-      const recommendations = recommendCrops(inputs, 5)
+    try {
+      const response = await api.recommendCrops({
+        n: Number(inputs.n),
+        p: Number(inputs.p),
+        k: Number(inputs.k),
+        temperature: Number(inputs.temperature),
+        humidity: Number(inputs.humidity),
+        ph: Number(inputs.ph),
+        rainfall: Number(inputs.rainfall),
+        top_k: 5,
+      })
       const analysis = {
         inputs: { ...inputs, farmSize: Number(inputs.farmSize) },
-        recommendations,
+        recommendations: response.recommendations.map(buildRecommendationView),
+        model: response.model,
+        explanationStatus: response.explanation_status,
+        disclaimer: response.disclaimer,
+        generatedAt: response.generated_at,
         createdAt: new Date().toISOString(),
       }
       saveAnalysis(analysis)
       navigate('/results', { state: { analysis } })
-    }, 1500)
+    } catch (requestError) {
+      setError(
+        requestError instanceof ApiError
+          ? requestError.message
+          : 'The recommendation service could not complete this request.',
+      )
+    } finally {
+      setAnalyzing(false)
+    }
   }
 
   return (
@@ -159,8 +181,10 @@ export default function Recommend() {
             Tell us about your field.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-pine-900/60">
-            Use values from your soil health card where you have them. If you don’t, start with the
-            state and season — AgriNova fills typical local climate values that you can adjust.
+            The trained crop model uses seven soil and climate values. Use your soil health card
+            where you have it; if you don’t, start with the state and season to fill typical local
+            climate values that you can adjust. Season, farm size and rotation shape the field plan,
+            not the ML ranking.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
             {PILLS.map((pill) => (
@@ -178,7 +202,7 @@ export default function Recommend() {
               step="01"
               icon={Beaker}
               title="Soil health"
-              description="From your soil test card. Values are available nutrients per acre."
+              description="From your soil test card. Enter N, P and K in kg/ha — the units used by the training data."
             >
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
                 <RangeField
@@ -225,8 +249,9 @@ export default function Recommend() {
                     Reading your soil numbers
                   </p>
                   <p className="mt-2 text-xs leading-relaxed text-pine-900/50">
-                    Most Indian soil cards report N, P and K in kg/acre. Don’t have a card? Use the
-                    district average as a starting point and mark “soil test pending” in your notes.
+                    The crop dataset labels N, P and K as kg/ha. If your card reports kg/acre,
+                    convert before entering it: 1 kg/acre ≈ 2.47 kg/ha. Don’t have a card? Use a
+                    district reference and record that the soil test is pending.
                   </p>
                 </div>
               </div>
@@ -295,8 +320,8 @@ export default function Recommend() {
                 <div className="rounded-2xl bg-canvas p-4">
                   <p className="text-xs font-semibold text-pine-900/60">Why rainfall matters</p>
                   <p className="mt-2 text-xs leading-relaxed text-pine-900/50">
-                    Rainfall is compared with the crop’s seasonal water band, together with the
-                    irrigation source you select below.
+                    Rainfall is a numeric model feature. The irrigation source you select below
+                    informs the field-plan guidance, not the ML probability.
                   </p>
                 </div>
               </div>
@@ -306,7 +331,7 @@ export default function Recommend() {
               step="03"
               icon={Sprout}
               title="Season and farm"
-              description="These details change the shortlist, rotation rules and profit math."
+              description="The ML ranking uses only the soil and climate values above. These details shape the field plan, rotation notes and reference economics."
             >
               <div>
                 <span className="field-label">Cropping season</span>
@@ -476,7 +501,7 @@ export default function Recommend() {
                 </Button>
                 <p className="flex items-start gap-2 text-[11px] leading-relaxed text-pine-900/40">
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-pine-600" />
-                  Your inputs stay in this browser. Nothing is uploaded or stored on a server.
+                  Inputs go only to your local AgriNova API. There is no account, database or third-party upload.
                 </p>
               </div>
             </div>
@@ -485,7 +510,7 @@ export default function Recommend() {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-pine-600">What you’ll get</p>
               <ul className="mt-3 space-y-2.5">
                 {[
-                  'Five ranked seasonal crops',
+                  'Five crops ranked by the trained classifier',
                   'Reasons and cautions for the top pick',
                   'A full irrigation and nutrition plan',
                   'Pest and disease scouting notes',
@@ -519,13 +544,13 @@ export default function Recommend() {
               Reading your field
             </h2>
             <p className="mt-2 text-sm text-pine-900/50">
-              Comparing soil, climate, season, rotation and water across the crop library.
+              Running the persisted crop classifier and computing SHAP values for the shortlisted crops.
             </p>
             <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-pine-100">
               <div className="h-full w-2/3 animate-pulse rounded-full bg-pine-600" />
             </div>
             <ul className="mt-5 space-y-2 text-left text-xs">
-              {['Parsing soil profile', 'Matching seasonal climate', 'Ranking and explaining crops'].map((step, index) => (
+              {['Engineering the seven model features', 'Running the crop classifier', 'Computing SHAP explanations'].map((step, index) => (
                 <li key={step} className="flex items-center gap-2 text-pine-900/50">
                   <span
                     className={`grid h-4 w-4 place-items-center rounded-full ${

@@ -1,8 +1,25 @@
+# Node
 node_modules
 dist
+coverage
+*.log
+
+# Python
+.venv
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Local environment and local server logs
 .env
 .env.local
+.run/
 .DS_Store
-*.log
-coverage
+
+# Preview and editor artifacts
 .preview-*
+.idea/
+.vscode/

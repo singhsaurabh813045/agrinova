@@ -99,11 +99,13 @@ export function SectionHeading({ eyebrow, title, description, align = 'center', 
   )
 }
 
-export function ScoreRing({ score, size = 148, label = 'match', light = false }) {
+export function ScoreRing({ score, size = 148, label = 'prob.', light = false }) {
   const stroke = size > 120 ? 10 : 8
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
   const offset = circumference * (1 - Math.min(Math.max(score, 0), 100) / 100)
+  const scoreText = size >= 130 ? 'text-4xl' : size >= 100 ? 'text-3xl' : 'text-2xl'
+  const suffixText = size >= 130 ? 'text-xl' : size >= 100 ? 'text-lg' : 'text-base'
 
   return (
     <div className="relative inline-grid place-items-center" style={{ width: size, height: size }}>
@@ -131,12 +133,12 @@ export function ScoreRing({ score, size = 148, label = 'match', light = false })
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
         <span
-          className={`font-display text-4xl font-extrabold leading-none tracking-tight ${
+          className={`font-display font-extrabold leading-none tracking-tight ${scoreText} ${
             light ? 'text-white' : 'text-ink'
           }`}
         >
           {score}
-          <span className={`text-xl ${light ? 'text-pine-200' : 'text-pine-600'}`}>%</span>
+          <span className={`${suffixText} ${light ? 'text-pine-200' : 'text-pine-600'}`}>%</span>
         </span>
         <span
           className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${

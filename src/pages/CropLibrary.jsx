@@ -102,7 +102,7 @@ export default function CropLibrary() {
           </p>
           <p className="hidden items-center gap-1.5 sm:flex">
             <Sparkles className="h-3.5 w-3.5 text-pine-500" />
-            Every profile is used by the scoring engine
+            Every profile maps to a field guide — the ML ranking uses model classes
           </p>
         </div>
 

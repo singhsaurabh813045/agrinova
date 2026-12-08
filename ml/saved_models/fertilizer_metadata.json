@@ -1,0 +1,395 @@
+{
+  "model_key": "fertilizer",
+  "display_name": "Fertilizer recommendation",
+  "algorithm": "random_forest",
+  "version": "fertilizer-random-forest-20261207",
+  "trained_at": "2026-12-07T08:28:59+00:00",
+  "dataset": {
+    "file": "fertilizer_recommendation.csv",
+    "path": "ml/datasets/fertilizer_recommendation.csv",
+    "sha256": "d491acfa026318dcc1336faacf8c190d154c6d1aa4d595e0b463b39229e80c8e",
+    "bytes": 1138691,
+    "source": "https://www.kaggle.com/datasets/miadul/fertilizer-recommendation-dataset",
+    "licence": "MIT",
+    "target": "fertilizer class"
+  },
+  "features": [
+    "Soil_Type",
+    "Crop_Type",
+    "Crop_Growth_Stage",
+    "Season",
+    "Irrigation_Type",
+    "Previous_Crop",
+    "Region",
+    "Soil_pH",
+    "Soil_Moisture",
+    "Organic_Carbon",
+    "Electrical_Conductivity",
+    "Nitrogen_Level",
+    "Phosphorus_Level",
+    "Potassium_Level",
+    "Temperature",
+    "Humidity",
+    "Rainfall",
+    "Fertilizer_Used_Last_Season",
+    "Yield_Last_Season"
+  ],
+  "feature_display": {
+    "Soil_Type": "Soil type",
+    "Crop_Type": "Crop",
+    "Crop_Growth_Stage": "Growth stage",
+    "Season": "Season",
+    "Irrigation_Type": "Irrigation type",
+    "Previous_Crop": "Previous crop",
+    "Region": "Region",
+    "Soil_pH": "Soil pH",
+    "Soil_Moisture": "Soil moisture",
+    "Organic_Carbon": "Organic carbon",
+    "Electrical_Conductivity": "Electrical conductivity",
+    "Nitrogen_Level": "Nitrogen level",
+    "Phosphorus_Level": "Phosphorus level",
+    "Potassium_Level": "Potassium level",
+    "Temperature": "Temperature",
+    "Humidity": "Humidity",
+    "Rainfall": "Rainfall",
+    "Fertilizer_Used_Last_Season": "Fertilizer used last season",
+    "Yield_Last_Season": "Yield last season"
+  },
+  "classes": [
+    "Compost",
+    "DAP",
+    "MOP",
+    "NPK",
+    "SSP",
+    "Urea",
+    "Zinc Sulphate"
+  ],
+  "n_train": 7000,
+  "n_validation": 1500,
+  "n_test": 1500,
+  "selection_metric": "validation_macro_f1",
+  "best_params": {
+    "model__max_depth": 16,
+    "model__max_features": null,
+    "model__min_samples_leaf": 3
+  },
+  "cv_macro_f1": 0.7799604004004387,
+  "validation_metrics": {
+    "accuracy": 0.8906666666666667,
+    "macro_f1": 0.7893597902594408,
+    "weighted_f1": 0.9132777224273156,
+    "classification_report": {
+      "Compost": {
+        "precision": 0.9465648854961832,
+        "recall": 0.8322147651006712,
+        "f1-score": 0.8857142857142857,
+        "support": 149.0
+      },
+      "DAP": {
+        "precision": 1.0,
+        "recall": 0.9406392694063926,
+        "f1-score": 0.9694117647058823,
+        "support": 438.0
+      },
+      "MOP": {
+        "precision": 1.0,
+        "recall": 0.8436018957345972,
+        "f1-score": 0.9151670951156813,
+        "support": 211.0
+      },
+      "NPK": {
+        "precision": 0.7168141592920354,
+        "recall": 0.84375,
+        "f1-score": 0.7751196172248804,
+        "support": 96.0
+      },
+      "SSP": {
+        "precision": 0.14049586776859505,
+        "recall": 0.6071428571428571,
+        "f1-score": 0.22818791946308725,
+        "support": 28.0
+      },
+      "Urea": {
+        "precision": 1.0,
+        "recall": 0.9419354838709677,
+        "f1-score": 0.9700996677740864,
+        "support": 465.0
+      },
+      "Zinc Sulphate": {
+        "precision": 0.8037383177570093,
+        "recall": 0.7610619469026548,
+        "f1-score": 0.7818181818181819,
+        "support": 113.0
+      },
+      "accuracy": 0.8906666666666667,
+      "macro avg": {
+        "precision": 0.8010876043305463,
+        "recall": 0.8243351740225914,
+        "f1-score": 0.7893597902594408,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9457390942900197,
+        "recall": 0.8906666666666667,
+        "f1-score": 0.9132777224273156,
+        "support": 1500.0
+      }
+    },
+    "n": 1500
+  },
+  "test_metrics": {
+    "accuracy": 0.8726666666666667,
+    "macro_f1": 0.7658549848299898,
+    "weighted_f1": 0.8978291461902235,
+    "classification_report": {
+      "Compost": {
+        "precision": 0.9426229508196722,
+        "recall": 0.7666666666666667,
+        "f1-score": 0.8455882352941176,
+        "support": 150.0
+      },
+      "DAP": {
+        "precision": 1.0,
+        "recall": 0.9315068493150684,
+        "f1-score": 0.9645390070921985,
+        "support": 438.0
+      },
+      "MOP": {
+        "precision": 0.9888268156424581,
+        "recall": 0.8388625592417062,
+        "f1-score": 0.9076923076923077,
+        "support": 211.0
+      },
+      "NPK": {
+        "precision": 0.6534653465346535,
+        "recall": 0.6875,
+        "f1-score": 0.6700507614213198,
+        "support": 96.0
+      },
+      "SSP": {
+        "precision": 0.14814814814814814,
+        "recall": 0.7407407407407407,
+        "f1-score": 0.24691358024691357,
+        "support": 27.0
+      },
+      "Urea": {
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "f1-score": 0.9655172413793104,
+        "support": 465.0
+      },
+      "Zinc Sulphate": {
+        "precision": 0.7355371900826446,
+        "recall": 0.7876106194690266,
+        "f1-score": 0.7606837606837606,
+        "support": 113.0
+      },
+      "accuracy": 0.8726666666666667,
+      "macro avg": {
+        "precision": 0.7812286358896537,
+        "recall": 0.8123172526809345,
+        "f1-score": 0.7658549848299898,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9352561843134499,
+        "recall": 0.8726666666666667,
+        "f1-score": 0.8978291461902235,
+        "support": 1500.0
+      }
+    },
+    "n": 1500
+  },
+  "feature_importance": [
+    {
+      "feature": "Soil_pH",
+      "display_name": "Soil pH",
+      "importance": 0.2674324421102283
+    },
+    {
+      "feature": "Phosphorus_Level",
+      "display_name": "Phosphorus level",
+      "importance": 0.182262433518508
+    },
+    {
+      "feature": "Nitrogen_Level",
+      "display_name": "Nitrogen level",
+      "importance": 0.181008389131392
+    },
+    {
+      "feature": "Potassium_Level",
+      "display_name": "Potassium level",
+      "importance": 0.16219587997344523
+    },
+    {
+      "feature": "Crop_Growth_Stage_Vegetative",
+      "display_name": "Stage = Vegetative",
+      "importance": 0.10095281366116123
+    },
+    {
+      "feature": "Organic_Carbon",
+      "display_name": "Organic carbon",
+      "importance": 0.010963014064378648
+    },
+    {
+      "feature": "Yield_Last_Season",
+      "display_name": "Yield last season",
+      "importance": 0.010607668192816055
+    },
+    {
+      "feature": "Fertilizer_Used_Last_Season",
+      "display_name": "Fertilizer used last season",
+      "importance": 0.010299762602047877
+    },
+    {
+      "feature": "Soil_Moisture",
+      "display_name": "Soil moisture",
+      "importance": 0.010040382487889712
+    },
+    {
+      "feature": "Electrical_Conductivity",
+      "display_name": "Electrical conductivity",
+      "importance": 0.0099410677920202
+    },
+    {
+      "feature": "Temperature",
+      "display_name": "Temperature",
+      "importance": 0.00924479703500608
+    },
+    {
+      "feature": "Rainfall",
+      "display_name": "Rainfall",
+      "importance": 0.008508292871332626
+    },
+    {
+      "feature": "Humidity",
+      "display_name": "Humidity",
+      "importance": 0.007054263702173448
+    },
+    {
+      "feature": "Crop_Growth_Stage_Sowing",
+      "display_name": "Stage = Sowing",
+      "importance": 0.0034605912067205494
+    },
+    {
+      "feature": "Previous_Crop_Sugarcane",
+      "display_name": "Previous crop = Sugarcane",
+      "importance": 0.002230939359640879
+    },
+    {
+      "feature": "Region_South",
+      "display_name": "Region = South",
+      "importance": 0.002163866345880028
+    },
+    {
+      "feature": "Crop_Type_Rice",
+      "display_name": "Crop = Rice",
+      "importance": 0.0019550754915659144
+    },
+    {
+      "feature": "Previous_Crop_Rice",
+      "display_name": "Previous crop = Rice",
+      "importance": 0.0014012779029143137
+    },
+    {
+      "feature": "Season_Zaid",
+      "display_name": "Season = Zaid",
+      "importance": 0.0012526642655144818
+    },
+    {
+      "feature": "Soil_Type_Clay",
+      "display_name": "Soil type = Clay",
+      "importance": 0.0009897018773648734
+    }
+  ],
+  "fertilizer_notes": {
+    "Urea": "Nitrogen-dominant source. Split the dose and avoid surface application before heavy rain.",
+    "DAP": "Provides nitrogen and phosphorus; place it near the root zone rather than broadcasting.",
+    "MOP": "Potassium source (muriate of potash). Use where potassium is limiting, especially for fruit and tuber crops.",
+    "NPK": "Balanced N-P-K blend. Confirm the grade and dose against the soil test rather than using a generic blend.",
+    "SSP": "Single superphosphate supplies phosphorus, calcium and sulphur; useful on sulphur-deficient soils.",
+    "Compost": "Organic amendment that improves structure and water retention. It is not a substitute for a deficient nutrient.",
+    "Zinc Sulphate": "Zinc correction. Confirm deficiency with a soil or tissue test before application."
+  },
+  "options": {
+    "soil_types": [
+      "Clay",
+      "Loamy",
+      "Sandy",
+      "Silt"
+    ],
+    "crops": [
+      "Cotton",
+      "Maize",
+      "Potato",
+      "Rice",
+      "Sugarcane",
+      "Tomato",
+      "Wheat"
+    ],
+    "growth_stages": [
+      "Flowering",
+      "Harvest",
+      "Sowing",
+      "Vegetative"
+    ],
+    "seasons": [
+      "Kharif",
+      "Rabi",
+      "Zaid"
+    ],
+    "irrigation_types": [
+      "Canal",
+      "Drip",
+      "Rainfed",
+      "Sprinkler"
+    ],
+    "previous_crops": [
+      "Cotton",
+      "Maize",
+      "Potato",
+      "Rice",
+      "Sugarcane",
+      "Tomato",
+      "Wheat"
+    ],
+    "regions": [
+      "Central",
+      "East",
+      "North",
+      "South",
+      "West"
+    ],
+    "fertilizers": [
+      "Compost",
+      "DAP",
+      "MOP",
+      "NPK",
+      "SSP",
+      "Urea",
+      "Zinc Sulphate"
+    ]
+  },
+  "limitations": [
+    "The public dataset appears to be synthetically generated; labels are not field-validated.",
+    "The model predicts a fertilizer class, not a legally approved dose or product for a specific field.",
+    "It does not use laboratory soil-test methods, crop variety, target yield or local availability.",
+    "Use a soil health card and a qualified agronomist before buying or applying fertilizer."
+  ],
+  "artifacts": {
+    "model": "ml/saved_models/fertilizer_model.joblib",
+    "label_encoder": "ml/saved_models/fertilizer_label_encoder.joblib"
+  },
+  "environment": {
+    "python": "3.13.14",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0",
+    "git_revision": "ee4ec6515c685aea335215f0fda6f72de0114c19"
+  }
+}

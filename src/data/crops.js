@@ -1,3 +1,5 @@
+import { EXTRA_CROPS } from './extraCrops'
+
 export const SEASONS = [
   {
     id: 'kharif',
@@ -103,7 +105,7 @@ const issue = (name, type, symptoms, organic, chemical) => ({
   chemical,
 })
 
-export const CROPS = [
+const CORE_CROPS = [
   {
     id: 'rice',
     name: 'Rice',
@@ -889,6 +891,8 @@ export const CROPS = [
     ],
   },
 ]
+
+export const CROPS = [...CORE_CROPS, ...EXTRA_CROPS]
 
 export const CROP_MAP = Object.fromEntries(CROPS.map((crop) => [crop.id, crop]))
 

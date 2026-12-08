@@ -1,0 +1,178 @@
+{
+  "model_key": "yield",
+  "algorithm": "xgboost",
+  "version": "yield-xgboost-20261207",
+  "candidate_validation": [
+    {
+      "name": "linear_regression",
+      "cv_rmse_log": 6.364293974916743,
+      "validation_mae": 2.2777162170127383,
+      "validation_rmse": 7.521059217187533,
+      "validation_r2": 0.6592068374572051,
+      "best_params": {}
+    },
+    {
+      "name": "random_forest",
+      "cv_rmse_log": 2.683478621022509,
+      "validation_mae": 1.1311835672136907,
+      "validation_rmse": 5.189482122067873,
+      "validation_r2": 0.8377514228908689,
+      "best_params": {
+        "regressor__model__max_depth": null,
+        "regressor__model__max_features": 1.0,
+        "regressor__model__min_samples_leaf": 1,
+        "regressor__model__n_estimators": 250
+      }
+    },
+    {
+      "name": "xgboost",
+      "cv_rmse_log": 2.689041416955468,
+      "validation_mae": 0.9727035368328416,
+      "validation_rmse": 4.584976071475687,
+      "validation_r2": 0.873349472348695,
+      "best_params": {
+        "regressor__model__learning_rate": 0.07,
+        "regressor__model__max_depth": 8,
+        "regressor__model__n_estimators": 650,
+        "regressor__model__subsample": 0.85
+      }
+    }
+  ],
+  "selected": {
+    "name": "xgboost",
+    "cv_rmse_log": 2.689041416955468,
+    "validation_mae": 0.9727035368328416,
+    "validation_rmse": 4.584976071475687,
+    "validation_r2": 0.873349472348695,
+    "best_params": {
+      "regressor__model__learning_rate": 0.07,
+      "regressor__model__max_depth": 8,
+      "regressor__model__n_estimators": 650,
+      "regressor__model__subsample": 0.85
+    }
+  },
+  "validation": {
+    "mae": 0.9727035368328416,
+    "rmse": 4.584976071475687,
+    "r2": 0.873349472348695,
+    "n": 963
+  },
+  "test": {
+    "mae": 0.8869999233138275,
+    "rmse": 3.1850356820760966,
+    "r2": 0.9335629517453604,
+    "n": 968
+  },
+  "test_log_scale": {
+    "mae": 0.11419727395392743,
+    "rmse": 0.18997295673301987,
+    "r2": 0.9542084598581547,
+    "n": 968
+  },
+  "cleaning": {
+    "original_rows": 19689,
+    "cleaned_rows": 17986,
+    "dropped_zero_area_or_production": 112,
+    "dropped_implausible_yield": 180,
+    "dropped_aggregate_categories": 1170,
+    "dropped_rare_crops": 210,
+    "dropped_2020_incomplete": 31,
+    "max_plausible_yield_t_per_ha": 150.0,
+    "min_crop_rows": 100,
+    "crops": [
+      "Arecanut",
+      "Arhar/Tur",
+      "Bajra",
+      "Banana",
+      "Barley",
+      "Black pepper",
+      "Cashewnut",
+      "Castor seed",
+      "Coriander",
+      "Cotton(lint)",
+      "Cowpea(Lobia)",
+      "Dry chillies",
+      "Garlic",
+      "Ginger",
+      "Gram",
+      "Groundnut",
+      "Horse-gram",
+      "Jowar",
+      "Jute",
+      "Linseed",
+      "Maize",
+      "Masoor",
+      "Mesta",
+      "Moong(Green Gram)",
+      "Moth",
+      "Niger seed",
+      "Onion",
+      "Other  Rabi pulses",
+      "Peas & beans (Pulses)",
+      "Potato",
+      "Ragi",
+      "Rapeseed &Mustard",
+      "Rice",
+      "Safflower",
+      "Sannhamp",
+      "Sesamum",
+      "Soyabean",
+      "Sugarcane",
+      "Sunflower",
+      "Sweet potato",
+      "Tapioca",
+      "Tobacco",
+      "Turmeric",
+      "Urad",
+      "Wheat"
+    ],
+    "states": [
+      "Andhra Pradesh",
+      "Arunachal Pradesh",
+      "Assam",
+      "Bihar",
+      "Chhattisgarh",
+      "Delhi",
+      "Goa",
+      "Gujarat",
+      "Haryana",
+      "Himachal Pradesh",
+      "Jammu and Kashmir",
+      "Jharkhand",
+      "Karnataka",
+      "Kerala",
+      "Madhya Pradesh",
+      "Maharashtra",
+      "Manipur",
+      "Meghalaya",
+      "Mizoram",
+      "Nagaland",
+      "Odisha",
+      "Puducherry",
+      "Punjab",
+      "Sikkim",
+      "Tamil Nadu",
+      "Telangana",
+      "Tripura",
+      "Uttar Pradesh",
+      "Uttarakhand",
+      "West Bengal"
+    ],
+    "seasons": [
+      "Autumn",
+      "Kharif",
+      "Rabi",
+      "Summer",
+      "Whole Year",
+      "Winter"
+    ],
+    "years": [
+      1997,
+      2019
+    ]
+  },
+  "interval_log_residual_5_95": [
+    -0.2561603342658129,
+    0.2784646343351497
+  ]
+}

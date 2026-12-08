@@ -2,16 +2,17 @@
 
 # 🌱 AgriNova
 
-### Crop intelligence for Indian farms
+### Four trained ML models for Indian farms
 
-**Describe your field. Compare the best crops. Leave with a season plan — not just a crop name.**
+**Describe a field. Get a ranked crop shortlist, a yield scenario, a fertilizer class and an irrigation-need signal — with the evidence and limitations attached.**
 
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
+[![XGBoost](https://img.shields.io/badge/XGBoost-3.4-189FDD?logo=xgboost&logoColor=white)](https://xgboost.readthedocs.io)
 [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com)
 [![CI](https://github.com/singhsaurabh813045/agrinova/actions/workflows/ci.yml/badge.svg)](https://github.com/singhsaurabh813045/agrinova/actions/workflows/ci.yml)
-[![Vitest](https://img.shields.io/badge/Tests-11_passing-6E9F18?logo=vitest&logoColor=white)](#tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -19,253 +20,306 @@
 <br />
 
 <div align="center">
-  <img src="docs/screenshots/01-home-hero.png" alt="AgriNova landing page with a sample rice recommendation" width="100%" />
+  <img src="docs/screenshots/01-home-hero.png" alt="AgriNova landing page with a live crop-model sample call" width="100%" />
 </div>
 
-## Overview
+> **AgriNova 2.0 is a rebuild.** The first release ranked crops with a hand-written JavaScript
+> scoring function. This version removes that engine and serves four independently trained Python
+> models through FastAPI. The React interface and the field-guide content remain; the
+> recommendation core, evaluation, tests and documentation are new.
+>
+> Every probability, prediction and performance number shown in the app comes from a training run,
+> a persisted artifact or an API response. There are no hardcoded accuracy badges and no rule-based
+> scores presented as machine learning.
 
-AgriNova is a full-stack crop advisory app for Indian farms. It takes a soil test, local climate, water source, previous crop and farm size, then ranks the most suitable seasonal crops using **seven transparent agronomic signals**.
+## What it does
 
-Most crop tools stop at a prediction. AgriNova carries the decision forward into a field plan: stage-wise irrigation, a nutrient schedule, a pest and disease playbook, and a profit model that adjusts to the farmer's acreage, yield and mandi price.
+- **Crop recommendation** — ranks 22 crop classes from seven soil and climate values using a
+  Random Forest classifier, with per-request SHAP contributions for the ranked crops.
+- **Yield prediction** — estimates state-level yield in tonnes per hectare with XGBoost and an
+  empirical 5th–95th percentile interval derived from validation residuals.
+- **Fertilizer recommendation** — ranks seven fertilizer classes from soil, crop, weather,
+  rotation and previous-season context.
+- **Irrigation need** — classifies Low / Medium / High irrigation need from soil moisture, weather,
+  crop stage, water source and mulching.
+- **Model performance** — a dedicated page reads generated metrics, candidate comparisons, dataset
+  provenance and 12 evaluation plots from the API.
+- **Field guides** — irrigation, nutrition, protection and economics content stays available as
+  clearly labelled reference guidance, separate from model output.
 
-The UI works entirely on its own — the scoring engine runs in the browser, so there is no account, no API key and no network dependency. An Express API exposes the same engine for integrations and can serve the production build as a single service.
+## Model portfolio
 
-> **Independent project.** AgriNova was designed and built from scratch. It addresses the same broad problem as other crop-advisory tools, but all code, data, copy, visual design and screenshots in this repository are original.
+All four models share one protocol: hyperparameters are tuned on the training partition only, the
+validation partition selects the algorithm, and the test partition is evaluated once for the
+selected pipeline. No test row is used for selection.
 
-## Why AgriNova
+| Model | Task | Selected algorithm | Inputs | Output | Test measurement |
+| --- | --- | --- | --- | --- | --- |
+| Crop recommendation | 22-class classification | Random Forest | 7 soil/climate values → 14 engineered features | Ranked crops + probabilities + SHAP | Accuracy **0.9939**, macro-F1 **0.9939** (n = 330) |
+| Crop yield prediction | Regression | XGBoost | Crop, state, season, year, area, rainfall, fertilizer, pesticide | t/ha + empirical interval | R² **0.9336**, MAE **0.887 t/ha**, RMSE **3.185** (n = 968) |
+| Fertilizer recommendation | 7-class classification | Random Forest | 19 soil, crop, weather and rotation features | Ranked classes + probabilities | Accuracy **0.8727**, macro-F1 **0.7659** (n = 1,500) |
+| Irrigation need | 3-class classification | Random Forest | 19 soil, weather, crop-stage and water-source features | Low / Medium / High probabilities | Accuracy **0.9960**, macro-F1 **0.9848**, High-class recall **0.98** (n = 1,500) |
 
-- **Explainable by design.** Every recommendation exposes its seven factor scores, the reasons it ranks well and the risks to watch. No black-box prediction.
-- **A complete field decision.** The plan continues into water, nutrition, crop protection and economics instead of ending at a crop name.
-- **India-first defaults.** 16 crops, 17 states, three seasons, acre-based economics, quintal prices and ₹ formatting.
-- **Works without a backend.** The React client computes recommendations locally; the API is optional for the UI.
-- **Honest about uncertainty.** Scores are labelled suitability signals, not guaranteed yields, and the interface carries that caveat.
-- **Responsive and accessible.** Mobile-first layouts, keyboard focus states, semantic headings and readable contrast.
+These are the generated values in `ml/saved_models/model_index.json` from the training run on
+2026-12-07. The `/models` page reads the same artifact through `/api/models/metrics`; retraining
+overwrites the numbers rather than requiring a manual edit. See
+[model cards](docs/MODEL_CARDS.md) and [dataset provenance](docs/DATASETS.md).
+
+### Why the splits matter
+
+- **Crop:** stratified 70 / 15 / 15, with 5-fold stratified cross-validation on the training
+  partition. The 330-row test set is untouched until the final report.
+- **Yield:** chronological, not random — train on 1997–2017, validate on 2018, test on 2019.
+  2020 is excluded after cleaning because only 37 rows remain. This prevents the model from
+  learning from a future year.
+- **Fertilizer and irrigation:** stratified 70 / 15 / 15, tuning on the training partition only.
+  Irrigation uses class weights for the rare `High` class (336 of 10,000 rows).
 
 ## Screenshots
 
-All screenshots were captured from the running app at 1440 × 900 (desktop) and 390 × 844 (mobile).
-
-| Feature coverage | Three-step workflow |
-| :---: | :---: |
-| ![Feature cards](docs/screenshots/02-home-features.png) | ![How it works](docs/screenshots/03-how-it-works.png) |
-| **Transparent scoring** | **Farm input form** |
-| ![Scoring methodology](docs/screenshots/04-scoring-methodology.png) | ![Recommendation form](docs/screenshots/05-recommend-form.png) |
-| **Ranked shortlist** | **Factor-by-factor reasoning** |
-| ![Ranked results](docs/screenshots/06-results-ranking.png) | ![Explainability panel](docs/screenshots/07-results-explainability.png) |
-| **Advisory overview** | **Stage-wise irrigation** |
-| ![Advisory overview](docs/screenshots/08-advisory-overview.png) | ![Irrigation plan](docs/screenshots/09-advisory-irrigation.png) |
-| **Crop protection** | **Nutrition schedule** |
-| ![Protection playbook](docs/screenshots/10-advisory-protection.png) | ![Nutrition schedule](docs/screenshots/14-advisory-nutrition.png) |
-| **Profit calculator** | **Searchable crop library** |
-| ![Profit calculator](docs/screenshots/11-advisory-economics.png) | ![Crop library](docs/screenshots/12-crop-library.png) |
-
-<div align="center">
-  <img src="docs/screenshots/13-mobile-home.png" alt="AgriNova on a 390 px mobile viewport" width="300" />
-</div>
-
-## How the recommendation works
-
-Each crop is evaluated against the farmer's inputs and receives a 0–100 suitability score. The model is deliberately simple enough to audit:
-
-```text
-score = 100 × Σ (signal score × weight)
-```
-
-| Signal | Weight | What it measures |
-| --- | ---: | --- |
-| Soil nutrients | 27% | N, P and K compared with the crop's comfortable band (40/30/30 within the signal) |
-| Climate fit | 27% | Temperature, humidity and rainfall compared with seasonal norms (40/30/30) |
-| Season fit | 10% | Whether the crop belongs to Kharif, Rabi or Zaid |
-| Rotation safety | 10% | Legume breaks, family repeats and same-crop penalties |
-| Water availability | 10% | Irrigation source capacity against the crop's low/medium/high demand |
-| pH balance | 8% | Soil pH against the crop's ideal range |
-| Regional fit | 8% | Whether the crop is widely grown in the selected state |
-
-Values inside an ideal range score `1.0`; outside it, the score falls linearly with a tolerance band. The five highest-scoring in-season crops are returned, sorted by score, with water demand and name as deterministic tie-breakers.
-
-**Rotation rules at a glance**
-
-| Previous crop → next crop | Multiplier | Intent |
-| --- | ---: | --- |
-| Legume → cereal | 1.00 | Reward the nitrogen contribution |
-| Cereal → legume | 1.00 | Reward the break in a cereal cycle |
-| Same crop | 0.12 | Strongly discourage repeat cropping |
-| Same family | 0.38 | Flag shared pest and nutrient pressure |
-| Fallow / first crop | 0.95 | Near-neutral clean start |
-| Any other transition | 0.82 | Neutral transition with no strong advantage |
-
-The weights and rules live in [`src/lib/engine.js`](src/lib/engine.js); the crop profiles and agronomic bands live in [`src/data/crops.js`](src/data/crops.js).
-
-## Advisory coverage
-
-Every recommended crop opens a five-tab field plan:
-
-1. **Overview** — why the crop fits, risks, sowing window, duration and reference economics.
-2. **Irrigation** — seasonal depth, total water for the farmer's acreage, stage-wise windows and water-saving tips based on the selected source.
-3. **Nutrition** — N, P and K targets, basal versus top-dress split, stage timing and organic options.
-4. **Protection** — scouting notes, organic-first actions and chemical options with label warnings for the crop's main pests and diseases.
-5. **Economics** — interactive yield and price sliders, revenue/cost/profit/break-even cards, a cost breakdown and conservative/expected/optimistic scenarios.
-
-The profit model is shared by the UI and API:
-
-```text
-revenue          = yield/acre × price/quintal × acres
-total cost       = reference cost/acre × acres
-profit           = revenue − total cost
-break-even yield = total cost ÷ (price × acres)
-```
-
-## Tech stack
-
-| Layer | Choice |
+| Crop ranking | Per-class SHAP explanation |
 | --- | --- |
-| UI | React 18, React Router 7, Tailwind CSS 3, Lucide icons, Recharts |
-| Typography | Inter Variable + Manrope Variable (self-hosted via Fontsource) |
-| Scoring | Shared JavaScript engine — no runtime ML dependency |
-| API | Express 4 with CORS, JSON validation and deterministic fallbacks |
-| Build | Vite 6 with manual vendor chunks |
-| Tests | Vitest 5 — 11 unit tests across scoring, rotation, data integrity and profit |
+| ![Ranked crop results](docs/screenshots/05-results-ranking.png) | ![SHAP contributions](docs/screenshots/06-results-explainability.png) |
+
+| Yield scenario | Fertilizer classes |
+| --- | --- |
+| ![Yield prediction](docs/screenshots/11-yield-result.png) | ![Fertilizer recommendation](docs/screenshots/12-fertilizer-result.png) |
+
+| Irrigation need | Model performance |
+| --- | --- |
+| ![Irrigation prediction](docs/screenshots/13-irrigation-result.png) | ![Model performance dashboard](docs/screenshots/07-models-overview.png) |
+
+| Evaluation gallery | Mobile |
+| --- | --- |
+| ![Generated evaluation plots](docs/screenshots/09-models-gallery.png) | <img src="docs/screenshots/16-mobile-home.png" alt="AgriNova on a 390 px mobile viewport" width="260" /> |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Farmer["Farmer / reviewer"] --> Browser["React 18 + Vite<br/>Tailwind UI"]
+    Browser -->|"JSON over /api"| API["FastAPI 2.0<br/>Pydantic validation"]
+    API --> Registry["Model registry<br/>loaded once at startup"]
+    Registry --> Crop["Crop Random Forest<br/>22 classes + SHAP"]
+    Registry --> Yield["Yield XGBoost<br/>t/ha + interval"]
+    Registry --> Fert["Fertilizer Random Forest<br/>7 classes"]
+    Registry --> Irr["Irrigation Random Forest<br/>3 classes"]
+
+    API --> Artifacts[("Joblib pipelines<br/>metadata + metrics JSON")]
+    API --> Plots[("Evaluation PNGs")]
+    Browser --> Guides["Local field guides<br/>clearly labelled reference"]
+```
+
+```mermaid
+flowchart TD
+    CSV["Public CSV<br/>source + licence + SHA-256"] --> Clean["Clean + engineer<br/>ml/preprocessing"]
+    Clean --> Split{"Split policy"}
+    Split -->|"Crop / fertilizer / irrigation"| Strat["Stratified 70 / 15 / 15"]
+    Split -->|"Yield"| Chrono["Chronological<br/>train ≤2017 · validation 2018 · test 2019"]
+    Strat --> Tune["Tune on training partition only"]
+    Chrono --> Tune
+    Tune --> Select["Select algorithm on validation"]
+    Select --> Fit["Fit persisted pipeline"]
+    Fit --> Evaluate["Evaluate once on test"]
+    Evaluate --> Publish["Publish joblib + metrics + plots"]
+    Publish --> Serve["FastAPI registry"]
+```
+
+The full design, request flow and repository map are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quick start
 
-**Prerequisites:** Node.js 20+ and npm.
+**Prerequisites:** Python 3.11+ (3.13 verified), Node.js 20+, and about 1 GB of free disk space.
+No GPU, API key, database or cloud service is required. Inference is CPU-only.
 
 ```bash
 git clone https://github.com/singhsaurabh813045/agrinova.git
 cd agrinova
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
 npm install
 npm start
 ```
 
-Open **http://localhost:5173**. `npm start` runs the Vite dev server and the Express API together.
+`npm start` runs FastAPI on `http://127.0.0.1:8787` and Vite on `http://localhost:5173`. Open the
+Vite URL. The dev server proxies `/api` to FastAPI.
 
-Prefer the frontend only? The app is fully usable without the API:
+Run the two processes separately if you prefer:
 
 ```bash
-npm run dev
+npm run api     # FastAPI with reload
+npm run dev     # Vite
 ```
 
 ### Production build
 
 ```bash
 npm run build
-npm run server
+npm run api:prod
 ```
 
-The Express server serves the built `dist/` folder when it exists, so the whole app can run as one service on **http://127.0.0.1:8787**. Set `PORT` to override the API port.
+FastAPI serves the built React app, the API and the generated plots from a single process on
+`http://127.0.0.1:8787`. Build the frontend before starting the API. See
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for environment variables, CORS, process-manager examples
+and troubleshooting.
 
-### Tests
+## API
 
-```bash
-npm test
-```
-
-```text
-Test Files  1 passed (1)
-     Tests  11 passed (11)
-```
-
-The suite covers range scoring, rotation logic, season filtering, default and Rabi rankings, crop-data integrity, revenue/cost/profit math and Indian currency formatting.
-
-## API reference
-
-Base URL: `http://localhost:8787` while developing.
+Interactive OpenAPI documentation is available at `/docs` while the API is running.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/health` | Service status, crop count and signal count |
-| `GET` | `/api/meta` | Seasons, states, irrigation methods, weights and default inputs |
-| `GET` | `/api/crops?season=rabi` | Crop summaries, optionally filtered by season |
-| `GET` | `/api/crops/:id` | Full crop profile |
-| `POST` | `/api/recommend` | Ranked recommendations from farm inputs |
-| `POST` | `/api/profit` | Revenue, cost, profit and scenarios for a crop |
-
-### Example: recommendation
-
-```bash
-curl -s -X POST http://localhost:8787/api/recommend \
-  -H "Content-Type: application/json" \
-  -d '{
-    "state": "West Bengal",
-    "season": "kharif",
-    "n": 95, "p": 48, "k": 45,
-    "ph": 6.5,
-    "temperature": 30, "humidity": 84, "rainfall": 220,
-    "farmSize": 2.5,
-    "previousCrop": "mustard",
-    "irrigation": "canal"
-  }'
-```
-
-Add `?top_k=3` to limit the shortlist. The response includes normalized inputs, ranked crops, reasons, cautions, all seven factor scores and the published weights.
-
-### Example: profit
+| `GET` | `/api/health` | Process status and model-load count |
+| `GET` | `/api/models/status` | Versions, algorithms, classes, features and limitations |
+| `GET` | `/api/models/metrics` | Generated metrics, candidate comparisons, plots and dataset records |
+| `GET` | `/api/models/options` | Categorical values observed during training |
+| `GET` | `/api/models/plots/{filename}` | Generated evaluation PNG |
+| `POST` | `/api/crop/recommend` | Rank 22 crop classes |
+| `POST` | `/api/yield/predict` | Estimate yield in t/ha with an empirical interval |
+| `POST` | `/api/fertilizer/recommend` | Rank 7 fertilizer classes |
+| `POST` | `/api/irrigation/predict` | Classify irrigation need as Low / Medium / High |
 
 ```bash
-curl -s -X POST http://localhost:8787/api/profit \
-  -H "Content-Type: application/json" \
-  -d '{"cropId":"rice","farmSize":2.5,"yieldPerAcre":22,"pricePerQuintal":2203}'
+curl -s -X POST http://127.0.0.1:8787/api/crop/recommend \
+  -H 'Content-Type: application/json' \
+  -d '{"n":95,"p":48,"k":45,"temperature":30,"humidity":84,"ph":6.5,"rainfall":220,"top_k":3}'
 ```
 
-Invalid enum values fall back to safe defaults; unknown crop IDs return `404` with a JSON error.
+Response fields, request ranges, error shapes and worked examples are in
+[docs/API.md](docs/API.md).
 
-## Project structure
+## Training from scratch
+
+```bash
+source .venv/bin/activate
+npm run train
+# equivalent: .venv/bin/python -m ml.training.train_all
+```
+
+The runner trains crop → yield → fertilizer → irrigation, writes joblib pipelines, metadata,
+metrics, predictions previews and 12 plots, then publishes `model_index.json` and `options.json`.
+Training is seeded and CPU-only; the reference run took roughly 15 minutes on an Apple Silicon
+laptop. A full guide, including the macOS XGBoost/libomp setup, is in
+[docs/TRAINING.md](docs/TRAINING.md).
+
+> **macOS note:** XGBoost needs OpenMP. The repository vendors `ml/vendor/libomp.dylib` under the
+> LLVM Apache-2.0 licence and preloads it before importing XGBoost. On Linux, use the system
+> OpenMP runtime.
+
+## Tests
+
+```bash
+npm run test:web          # Vitest
+.venv/bin/python -m pytest -q
+npm run build
+```
+
+**Current suite: 27 Python tests + 9 frontend tests passing.** The Python tests cover dataset
+hashes, cleaning invariants, chronological split boundaries, feature engineering, label-encoder
+order, probability normalisation, committed artifacts, API response shapes and validation errors.
+The frontend tests cover crop-label mapping, reference economics, field-guide integrity and the
+ranges helpers.
+
+CI runs the Python and frontend jobs separately. It does not retrain models; it verifies the
+committed artifacts and inference path.
+
+## Datasets and licences
+
+| Model | Dataset | Licence | Rows | Target |
+| --- | --- | --- | ---: | --- |
+| Crop recommendation | [`atharvaingle/crop-recommendation-dataset`](https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset) | Apache-2.0 | 2,200 | 22 balanced crop classes |
+| Yield prediction | [`akshatgupta7/crop-yield-in-indian-states-dataset`](https://www.kaggle.com/datasets/akshatgupta7/crop-yield-in-indian-states-dataset) | CC BY-SA 4.0 | 19,689 raw / 17,986 cleaned | Dataset-reported yield |
+| Fertilizer recommendation | [`miadul/fertilizer-recommendation-dataset`](https://www.kaggle.com/datasets/miadul/fertilizer-recommendation-dataset) | MIT | 10,000 | 7 fertilizer classes |
+| Irrigation need | [`gauravduttaiiitb/irrigation-water-requirement`](https://www.kaggle.com/datasets/gauravduttaiiitb/irrigation-water-requirement) | CC0 | 10,000 | Low / Medium / High |
+
+The CSVs in `ml/datasets/` are copies of the public files. Cleaning rules, SHA-256 checksums,
+licence obligations and attribution notes are documented in [docs/DATASETS.md](docs/DATASETS.md).
+The yield dataset is CC BY-SA 4.0; downstream reuse must preserve attribution and share-alike
+terms.
+
+## Limitations and responsible use
+
+AgriNova is a demonstration platform, not a substitute for local agronomy.
+
+- **Crop model:** the source is a laboratory-style benchmark table, not a multi-location field
+  trial. A high probability means the classifier is confident over 22 classes; it is not the
+  probability of a profitable harvest. It does not use market prices, variety, irrigation
+  reliability or pest history.
+- **Yield model:** observations are state-aggregated and cannot explain within-farm variation.
+  Predictions for years after 2019 are numeric extrapolations and are flagged as such in the UI.
+  Do not use the estimate for a loan, insurance or input purchase.
+- **Fertilizer model:** the public dataset appears synthetically generated and its labels are close
+  to deterministic. Probabilities can collapse to near 1.0; that is not calibrated field
+  confidence. The output is a class, not a dose, grade or schedule.
+- **Irrigation model:** the data appears simulated rather than field-measured. The output is a
+  scheduling class, not millimetres or litres. It must not automate a valve or pump.
+- **Advisory content:** field-guide ranges, economics and calendars are reference material. They
+  are labelled separately from model output and do not change the model result.
+
+Confirm any decision with a soil test, local variety trial, KVK or qualified agronomist.
+
+## Repository map
 
 ```text
 agrinova/
-├─ src/
-│  ├─ components/        Layout, logo, buttons, rings, factor bars
-│  ├─ data/crops.js      16 crop profiles, states, seasons, advisory data
-│  ├─ lib/
-│  │  ├─ engine.js       Seven-signal scoring and ranking engine
-│  │  ├─ profit.js       Currency formatting and farm economics
-│  │  └─ session.js      localStorage analysis persistence
-│  ├─ pages/             Home, Recommend, Results, Advisory, CropLibrary
-│  └─ App.jsx            Routes
-├─ server/index.js       Express API + static production server
-├─ tests/engine.test.js  Vitest suite
-├─ docs/screenshots/     Live product screenshots used in this README
-├─ public/               Favicon and static assets
-└─ vite.config.js        Dev proxy, Vitest config, vendor chunks
+├── src/                       React client
+│   ├── components/            Layout and UI primitives
+│   ├── data/                  Crop field guides and ML label mapping
+│   ├── lib/api.js             The only network boundary
+│   └── pages/                 Home, Recommend, Results, Yield, Fertilizer,
+│                              Irrigation, Models, Advisory, CropLibrary
+├── backend/
+│   └── app/
+│       ├── main.py            FastAPI app, CORS, errors, optional SPA serving
+│       ├── routes/            Health, crop, yield, fertilizer, irrigation, models
+│       ├── schemas/           Pydantic request contracts
+│       └── services/          Model registry and four inference services
+├── ml/
+│   ├── datasets/              Four public CSVs
+│   ├── preprocessing/         Cleaning and feature engineering
+│   ├── training/              One script per model + train_all
+│   ├── inference/             SHAP helpers
+│   ├── evaluation/            Generated plots and reports
+│   ├── saved_models/          Joblib artifacts, metadata, metrics, model index
+│   └── vendor/                macOS OpenMP runtime (LLVM Apache-2.0)
+├── tests/                     Pytest API/data/inference tests + Vitest
+├── docs/                      Architecture, datasets, model cards, API,
+│                              training, deployment, screenshots
+├── requirements.txt           Python dependencies
+└── vite.config.js             Dev proxy, Vitest config, vendor chunks
 ```
 
-### Routes
+## Documentation
 
-| Route | Screen |
-| --- | --- |
-| `/` | Landing page and methodology |
-| `/recommend` | Farm input form |
-| `/results` | Ranked shortlist and explainability |
-| `/advisory/:cropId?tab=irrigation` | Five-tab field plan |
-| `/crops` | Searchable crop library |
+- [Architecture and request flow](docs/ARCHITECTURE.md)
+- [Dataset provenance, licences and cleaning](docs/DATASETS.md)
+- [Model cards](docs/MODEL_CARDS.md)
+- [API reference](docs/API.md)
+- [Training guide](docs/TRAINING.md)
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [ML design record](docs/ML_ARCHITECTURE.md)
 
-The last analysis is stored in `localStorage` under `agrinova:last-analysis`, so results and advisory pages survive a refresh. Visiting `/results` without an analysis redirects to the form.
+## Project history and attribution
 
-## Data and limitations
+AgriNova began as a React/Vite crop-advisory interface with a transparent JavaScript scoring
+engine. Version 2.0 keeps that product shell but replaces the recommendation path with trained
+Python models. The old `src/lib/engine.js` and Express API have been removed.
 
-- Crop ranges, durations, input costs, yields and prices are **reference values** compiled for a planning demo. They are not a substitute for a soil test, local variety trials or mandi rates.
-- Suitability scores are relative to the inputs and season provided. A high score means "strong fit for these assumptions", not a promise of yield.
-- The model does not yet ingest live weather, satellite imagery, soil-lab PDFs or district-level market feeds.
-- Pesticide guidance is illustrative and must always follow the current product label and local agricultural rules. Consult a KVK or agriculture officer before committing a field.
+SmartKrishi, a separate public demonstration project, was reviewed only as an architecture
+reference for separating training and inference and persisting a scikit-learn pipeline. No
+SmartKrishi code, dataset, screenshot, README text or model artifact is included in this
+repository. Dataset authors retain their respective licences. `ml/vendor/libomp.dylib` is
+distributed under the LLVM Apache-2.0 licence; see `ml/vendor/LICENSE-LLVM.txt`.
 
-## Roadmap
+## Licence
 
-- [ ] Soil Health Card PDF import and automatic N/P/K extraction
-- [ ] Live weather and rainfall forecasts by district
-- [ ] Regional-language interface (Hindi, Marathi, Bengali, Telugu)
-- [ ] Offline-first PWA for low-connectivity areas
-- [ ] Variety-level sowing windows and seed rates
-- [ ] Deployed public demo with shareable analysis links
+Code is released under the [MIT License](LICENSE). Dataset licences remain with their original
+authors and are listed above. Contribution guidelines are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Author
-
-**Saurabh Singh** — AI/ML Engineer, B.Tech @ VIT Bhopal
-
-- GitHub: [@singhsaurabh813045](https://github.com/singhsaurabh813045)
-- Email: [singhsaurabh813045@gmail.com](mailto:singhsaurabh813045@gmail.com)
-
-If you find the project useful, a ⭐ helps others discover it.
-
-## License
-
-Released under the [MIT License](LICENSE). © 2026 Saurabh Singh.
+<div align="center">
+  <sub>Built by <a href="https://github.com/singhsaurabh813045">Saurabh Singh</a> · AgriNova</sub>
+</div>
