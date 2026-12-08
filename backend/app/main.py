@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.app.config import APP_NAME, APP_VERSION, CORS_ORIGINS, DIST_DIR
 from backend.app.routes import crop, fertilizer, health, irrigation, models, yield_routes
@@ -82,11 +83,15 @@ async def validation_exception_handler(_: Request, exc: RequestValidationError) 
     )
 
 
-@app.exception_handler(HTTPException)
-async def http_exception_handler(_: Request, exc: HTTPException) -> JSONResponse:
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    # Starlette raises its own HTTPException for unmatched routes, so this
+    # handler must target the base class. That keeps API 404s JSON even when
+    # no frontend build exists (for example in CI or an API-only deployment).
+    error = "not_found" if exc.status_code == 404 else "request_error"
     return JSONResponse(
         status_code=exc.status_code,
-        content={"error": "request_error", "message": str(exc.detail)},
+        content={"error": error, "message": str(exc.detail)},
     )
 
 
